@@ -1,0 +1,26 @@
+[
+  {
+    "title_en": "OA monitoring 2024: OA share remains stable at around 80 percent",
+    "title_de": "OA-Monitoring 2024: OA-Anteil stabil bei rund 80 Prozent",
+    "title_fr": "OA-Monitoring 2024 : niveau stable, maintenu à environ 80 %",
+    "author_en": "Tobias Philipp, Funding Policy, SNSF;Simon Gorin, Data Team, SNSF",
+    "author_de": "Tobias Philipp, Funding Policy, SNF;Simon Gorin, Data Team, SNF",
+    "author_fr": "Tobias Philipp, Politique de financement, FNS;Simon Gorin, Data Team, FNS",
+    "datastory_category": "standard",
+    "publication_date_en": "2026-12-17 04:00:00",
+    "publication_date_de": "2026-12-17 04:00:00",
+    "publication_date_fr": "2026-12-17 04:00:00",
+    "languages": "en;de;fr",
+    "short_desc_en": "More than three quarters of new publications resulting from SNSF-funded research are open access (OA). Machine-readable Creative Commons licences set out the terms of use in detail.",
+    "short_desc_de": "Mehr als drei Viertel der neuen Publikationen aus SNF-geförderter Forschung sind frei zugänglich (Open Access, OA). Maschinenlesbare Creative-Commons-Lizenzen regeln die Nutzung im Detail.",
+    "short_desc_fr": "Plus des trois quarts des nouvelles publications issues de la recherche financée par le FNS sont en libre accès (open access, OA). Leur utilisation est réglementée par des licences Creative Commons lisibles par machine.",
+    "tags": "T10T,T40T,T220T",
+    "top_story": "false",
+    "github_url": "https://github.com/snsf-data/datastory_open_access_publications_monitoring_2024",
+    "doi": "https://doi.org/10.46446/datastory.open-access-publications-monitoring-2024",
+    "zenodo_record_id": "25299915",
+    "name_en": "open-access-publications-monitoring-2024",
+    "name_de": "open-access-publikationen-monitoring-2024",
+    "name_fr": "publications-en-libre-acces-monitoring-2024"
+  }
+]

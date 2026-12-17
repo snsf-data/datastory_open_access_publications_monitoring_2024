@@ -1,0 +1,282 @@
+---
+title: "`r params$title`"
+format:
+  html:
+    toc: false
+    css: ["style.css"]
+    mainfont: Theinhardt
+    fontsize: "16px"
+    embed-resources: true
+    page-layout: custom
+    link-external-newwindow: true
+    footnotes-hover: true
+    fig-align: center
+    fig-format: retina
+    fig-dpi: 300
+language:
+  section-title-footnotes: "Footnotes"
+params:
+  title: "OA monitoring 2024: OA share remains stable at around 80 percent"
+  lead: "More than three quarters of new publications resulting from SNSF-funded research are open access (OA). Machine-readable Creative Commons licences set out the terms of use in detail."
+  publication_date: "2026-12-17 04:00:00"
+  lang: en
+  doi_url: "https://doi.org/10.46446/datastory.open-access-publications-monitoring-2024"
+  github_url: "https://github.com/snsf-data/datastory_open_access_publications_monitoring_2024"
+execute:
+  echo: false
+  warning: false
+  message: false
+editor_options:
+  chunk_output_type: console
+---
+
+```{r general-setup}
+#| include: false
+
+chk_ds_pkg_is_installed <- function() {
+  if (!require("snf.datastory", quietly = TRUE)) {
+    stop(
+      "The `snf.datastory` package is not available. Run ",
+      "`devtools::install_github(\"snsf-data/snf.datastory\")` to install the ",
+      "latest version."
+    )
+  }
+  ds_ver <- packageDescription("snf.datastory")[["Version"]]
+  if (package_version(ds_ver) < package_version("0.1.5")) {
+    stop(
+      "`snf.datastory` >= 0.1.5 is required and your version is ",
+      ds_ver,
+      ". Run `devtools::install_github(\"snsf-data/snf.datastory\")` to ",
+      "install the latest version."
+    )
+  }
+}
+
+chk_ds_pkg_is_installed()
+
+# Install snf.datastory package if not available, otherwise load it
+if (!require("snf.datastory")) {
+  if (!require("devtools")) {
+    install.packages("devtools")
+    library(devtools)
+  }
+  install_github("snsf-data/snf.datastory")
+  library(snf.datastory)
+}
+
+# Load packages
+library(ggiraph)
+library(glue)
+library(dplyr)
+library(forcats)
+library(readr)
+library(stringr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+library(snf.datastory)
+
+source("R/helpers.R")
+source("R/translations.R")
+source("R/read_and_prepare_data.R")
+source("R/make_figures.R")
+
+# Define the default font depending on whether "Theinhardt" is available or not
+if (gdtools::font_family_exists("Theinhardt")) {
+  font <- "Theinhardt"
+} else {
+  font <- "sans"
+}
+
+# Set the locale for date formatting (Windows)
+Sys.setlocale(
+  "LC_TIME",
+  switch(
+    params$lang,
+    en = "English",
+    de = "German",
+    fr = "French"
+  )
+)
+
+# Knitr hook for local formatting of printed numbers
+knitr::knit_hooks$set(
+  inline = function(x) {
+    if (!is.numeric(x)) {
+      x
+    } else {
+      snf.datastory::print_num(x, params$lang)
+    }
+  }
+)
+
+```
+
+```{r print-header-infos}
+#| results: asis
+
+# Add publication date to header
+cat(format(as.Date(params$publication_date), "%d.%m.%Y"))
+```
+
+**`r params$lead`**
+
+The results of publicly funded research are a public good. All interested parties should be able to use these findings free of charge and without restriction. In 2024, SNSF-funded projects resulted in 17,480 publications, almost 1,200 more than in the previous year. Of these, 78% were open access (OA), compared to 79% in 2023. The share of OA publications has stabilised at around 80%. Minor fluctuations of a few percentage points are normal and to be expected.
+
+::: info-box
+
+### What data did we use?
+
+This analysis is based on scientific journal publications (e.g. articles, conference proceedings, review articles) that were reported to the SNSF as output data. It also uses scientific publications identified in external sources that mention SNSF funding (the Dimensions bibliometric database, Crossref and OpenAlex). Data from Unpaywall is also included in the analysis.
+
+Metadata on recent publications is not as available and reliable as required. Thus, the SNSF OA monitoring is delayed by one year, meaning that in 2026 we analyse publications through 2024.
+
+:::
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">Development of OA shares in recent years</div>
+```{r plot-desktop-1}
+#| out-width: "100%"
+#| fig-height: 3.75
+
+make_desktop_figure_1()
+
+```
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">Development of OA shares in recent years</div>
+```{r plot-mobile-1}
+#| out-width: "100%"
+#| fig-height: 3.75
+
+make_mobile_figure_1()
+
+```
+:::
+:::
+
+Publications can be made freely accessible in various ways to fulfil the SNSF’s OA requirements. In 2024, the hybrid and gold roads accounted for almost equal shares, at 36% and 34% respectively. The gold road gained four percentage points compared with 2023, following only minimal increases since 2021. The share of articles in hybrid journals fell by five percentage points, returning to its 2022 level. This is the first decline in the share of hybrid OA since monitoring began with the 2020 publication year.
+
+This monitoring does not yet distinguish between gold and Diamond OA. With Diamond OA, there are no charges for either reading or publishing. The costs are covered by other means, for example through a consortium of funders, as is the case with the [Open Research Europe](https://ore.eu/) (ORE) publication platform, [which the SNSF supports since 2026](https://www.snf.ch/en/wL49FDNzEjQsLaXC/news/european-open-access-platform). We plan to report Gold and Diamond OA separately in future monitoring reports.
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">OA shares of SNSF-funded research publications released in 2024</div>
+```{r plot-desktop-2}
+#| out-width: "100%"
+#| fig-height: 3.5
+
+make_desktop_figure_2()
+
+```
+::: caption
+The data for 2024 are represented as bars; the data from 2023 are shown as grey dots for comparison.
+:::
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">OA shares of SNSF-funded research publications released in 2024</div>
+```{r plot-mobile-2}
+#| out-width: "100%"
+#| fig-height: 3.5
+
+make_mobile_figure_2()
+
+```
+::: caption
+The data for 2024 are represented as bars; the data from 2023 are shown as grey dots for comparison.
+:::
+:::
+:::
+
+::: info-box
+
+### What is open access?
+
+Open access or free accessibility is the free online availability of scientific publications to all interested parties worldwide. The SNSF stipulates that all results from research that it funds must be made freely accessible. The cost of this is borne by the SNSF. Researchers can satisfy the OA obligation via the three categories gold, green and hybrid.
+
+- **Gold**: The publication is immediately freely available as a first publication in a purely OA journal, as an OA book or as an OA book chapter, usually after payment of a fee. If neither readers nor authors have to pay, this is known as Diamond OA. Our monitoring does not yet report Diamond OA separately; it is included as part of the gold OA category.
+- **Green**: The publication is freely available as a secondary publication in an institutional or disciplinary repository.
+- **Hybrid**: The publication is freely available in a non-open access journal after payment of an activation fee or is covered by institutional Read & Publish agreements.
+- **Other OA**: A freely available version of the publication was found, but it was either available only as a preliminary version (e.g. a preprint) or could not be clearly assigned to an OA category (e.g. due to missing metadata).
+- **Restricted**: No open access version of the publication was found.
+
+:::
+
+### Sustainable use through open licences
+
+OA publications are, in principle, freely accessible and can be read by anyone. As the authors, researchers naturally retain the rights to their works. They grant licences to ensure that the publications are used correctly and in a legally compliant way (see ‘What are Creative Commons licences?’). These licences allow you to specify what can be done with your content beyond simply reading it.
+
+Since 2023, the SNSF has required the granting of a CC BY licence (Creative Commons attribution) for scientific articles. CC BY still remains the most frequently selected type of licence by researchers. Overall, 59% of all articles published in 2024 are licensed under a CC BY licence. Unfortunately, we observe that the share of CC BY-NC-ND licences increased slightly, by around one percentage point, in 2024. These licences severely restrict the use of the content (non-commercial, no derivatives) and contradict the notion of open access.
+
+The share of unknown licences fell to 19%. Overall, 81% of publications were published under a machine-readable licence in 2024. This is particularly important for the systematic valorisation of scholarly publications. Machine-readable licences allow to automate the compliance with their terms of use. In case of a CC BY licence, this means the mandatory attribution of authors and indicating if changes were made to the used content.
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">Shares of licence types of scientific articles in 2024</div>
+```{r plot-desktop-3}
+#| out-width: "100%"
+#| fig-height: 4
+
+make_desktop_figure_3()
+
+```
+::: caption
+The data for 2024 are represented as bars; the data from 2023 are shown as grey dots for comparison.
+:::
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">Shares of licence types of scientific articles in 2024</div>
+```{r plot-mobile-3}
+#| out-width: "100%"
+#| fig-height: 4
+
+make_mobile_figure_3()
+
+```
+::: caption
+The data for 2024 are represented as bars; the data from 2023 are shown as grey dots for comparison.
+:::
+:::
+:::
+
+::: info-box
+
+### What are Creative Commons licences?
+
+Creative Commons is a not-for-profit organisation. The licences it has developed are designed to make copyright easier to manage in the digital age. There are six types of licence to choose from, each of which clearly defines how users can use a publication. Detailed information about each licence type can be found on the [Creative Commons](https://creativecommons.org/licenses/list.en) website.
+
+:::
+
+Data, text and code of this data story are [available on GitHub](`r params$github_url`) and [archived on Zenodo](`r params$doi_url`).<br>DOI: `r str_remove(params$doi_url, "https://doi.org/")`
+
+```{r prevent-internal-snsf-packages}
+#| include: false
+# Check if any internal SNSF packages is used in the data story
+is_snf_pkg <- grepl(
+  "^snf\\.?(?!.*(datastory)).+$",
+  loadedNamespaces(),
+  perl = TRUE
+)
+
+if (any(is_snf_pkg)) {
+  stop(
+    "You must not use internal SNSF packages in data stories. ",
+    "Here are the packages you should not use:\n",
+    sapply(
+      loadedNamespaces()[is_snf_pkg],
+      \(x) sprintf("\n- `%s`", x),
+      USE.NAMES = FALSE
+    )
+  )
+}
+```

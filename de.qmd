@@ -1,0 +1,282 @@
+---
+title: "`r params$title`"
+format:
+  html:
+    toc: false
+    css: ["style.css"]
+    mainfont: Theinhardt
+    fontsize: "16px"
+    embed-resources: true
+    page-layout: custom
+    link-external-newwindow: true
+    footnotes-hover: true
+    fig-align: center
+    fig-format: retina
+    fig-dpi: 300
+language:
+  section-title-footnotes: "Fussnoten"
+params:
+  title: "OA-Monitoring 2024: OA-Anteil stabil bei rund 80 Prozent"
+  lead: "Mehr als drei Viertel der neuen Publikationen aus SNF-geförderter Forschung sind frei zugänglich (Open Access, OA). Maschinenlesbare Creative-Commons-Lizenzen regeln die Nutzung im Detail."
+  publication_date: "2026-12-17 04:00:00"
+  lang: de
+  doi_url: "https://doi.org/10.46446/datastory.open-access-publications-monitoring-2024"
+  github_url: "https://github.com/snsf-data/datastory_open_access_publications_monitoring_2024"
+execute:
+  echo: false
+  warning: false
+  message: false
+editor_options:
+  chunk_output_type: console
+---
+
+```{r general-setup}
+#| include: false
+
+chk_ds_pkg_is_installed <- function() {
+  if (!require("snf.datastory", quietly = TRUE)) {
+    stop(
+      "The `snf.datastory` package is not available. Run ",
+      "`devtools::install_github(\"snsf-data/snf.datastory\")` to install the ",
+      "latest version."
+    )
+  }
+  ds_ver <- packageDescription("snf.datastory")[["Version"]]
+  if (package_version(ds_ver) < package_version("0.1.5")) {
+    stop(
+      "`snf.datastory` >= 0.1.5 is required and your version is ",
+      ds_ver,
+      ". Run `devtools::install_github(\"snsf-data/snf.datastory\")` to ",
+      "install the latest version."
+    )
+  }
+}
+
+chk_ds_pkg_is_installed()
+
+# Install snf.datastory package if not available, otherwise load it
+if (!require("snf.datastory")) {
+  if (!require("devtools")) {
+    install.packages("devtools")
+    library(devtools)
+  }
+  install_github("snsf-data/snf.datastory")
+  library(snf.datastory)
+}
+
+# Load packages
+library(ggiraph)
+library(glue)
+library(dplyr)
+library(forcats)
+library(readr)
+library(stringr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+library(snf.datastory)
+
+source("R/helpers.R")
+source("R/translations.R")
+source("R/read_and_prepare_data.R")
+source("R/make_figures.R")
+
+# Define the default font depending on whether "Theinhardt" is available or not
+if (gdtools::font_family_exists("Theinhardt")) {
+  font <- "Theinhardt"
+} else {
+  font <- "sans"
+}
+
+# Set the locale for date formatting (Windows)
+Sys.setlocale(
+  "LC_TIME",
+  switch(
+    params$lang,
+    en = "English",
+    de = "German",
+    fr = "French"
+  )
+)
+
+# Knitr hook for local formatting of printed numbers
+knitr::knit_hooks$set(
+  inline = function(x) {
+    if (!is.numeric(x)) {
+      x
+    } else {
+      snf.datastory::print_num(x, params$lang)
+    }
+  }
+)
+
+```
+
+```{r print-header-infos}
+#| results: asis
+
+# Add publication date to header
+cat(format(as.Date(params$publication_date), "%d.%m.%Y"))
+```
+
+**`r params$lead`**
+
+Mit öffentlichen Geldern finanzierte Forschungsergebnisse sind ein öffentliches Gut. Alle Interessierten sollen diese Ergebnisse kostenlos und ohne Einschränkung verwenden können. Im Jahr 2024 resultierten aus SNF-geförderten Projekten 17‘480 Publikationen, fast 1200 mehr als im Vorjahr. Davon sind 78% in Open Access verfügbar. Im Jahr 2023 lag dieser Wert bei 79%. Der Open-Access-Anteil hat sich bei rund 80% stabilisiert. Kleinere Schwankungen von wenigen Prozentpunkten sind normal und erwartbar.
+
+::: info-box
+
+### Welche Daten wurden verwendet?
+
+Diese Analyse basiert auf wissenschaftlichen Zeitschriftenpublikationen (z.B. Artikel, Proceedings, Übersichtsartikel), die dem SNF als Outputdaten gemeldet wurden, sowie jenen, die eine SNF-Förderung erwähnen und in externen Quellen identifiziert wurden (den bibliometrischen Datenbanken Dimensions, Crossref sowie OpenAlex). Darüber hinaus sind Daten von Unpaywall in der Analyse einbezogen.
+
+Weil die Metadaten aktueller Publikationen oft fehlen oder nicht zuverlässig genug sind, verzögert sich unser Open-Access-Monitoring jeweils um ein Jahr. Deshalb haben wir im Jahr 2026 die Publikationen aus 2024 analysiert.
+
+:::
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">Entwicklung der OA-Anteile über die letzten Jahre</div>
+```{r plot-desktop-1}
+#| out-width: "100%"
+#| fig-height: 3.75
+
+make_desktop_figure_1()
+
+```
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">Entwicklung der OA-Anteile über die letzten Jahre</div>
+```{r plot-mobile-1}
+#| out-width: "100%"
+#| fig-height: 3.75
+
+make_mobile_figure_1()
+
+```
+:::
+:::
+
+Publikationen können auf verschiedenen Wegen frei verfügbar werden und die OA-Anforderungen des SNF erfüllen. In 2024 sind der hybride Weg mit 36% und der goldene Weg mit 34% fast gleichauf. Auf dem goldenen Weg sehen wir ein Wachstum von vier Prozentpunkten im Vergleich zu 2023, nachdem die Steigerungen dort seit 2021 nur minimal waren. Der Anteil von Artikeln in Hybrid-Zeitschriften sinkt um fünf Prozentpunkte und liegt auf dem Niveau des Publikationsjahres 2022. Damit beobachten wir zum ersten Mal einen Rückgang des Anteils des hybriden Wegs seit Beginn dieses Monitorings für das Publikationsjahr 2020.
+
+Noch unterscheidet dieses Monitoring nicht zwischen Gold und Diamond Open Access. Bei Diamond OA fallen weder für das Lesen noch für das Veröffentlichen Gebühren an. Die Kosten werden auf anderem Weg getragen, zum Beispiel über ein Konsortium von Förderern, wie bei der Publikationsplattform [Open Research Europe](https://ore.eu/) (ORE), [die der SNF seit 2026 unterstützt](https://www.snf.ch/de/wL49FDNzEjQsLaXC/news/europaeische-open-access-plattform). Wir planen bei zukünftigen Monitorings, Gold und Diamond OA getrennt auszuweisen.
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">OA-Anteile der 2024 erschienenen Publikationen aus SNF-geförderter Forschung</div>
+```{r plot-desktop-2}
+#| out-width: "100%"
+#| fig-height: 3.5
+
+make_desktop_figure_2()
+
+```
+::: caption
+Die Daten von 2024 sind als Balken dargestellt, jene von 2023 zum Vergleich als graue Punkte.
+:::
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">OA-Anteile der 2024 erschienenen Publikationen aus SNF-geförderter Forschung</div>
+```{r plot-mobile-2}
+#| out-width: "100%"
+#| fig-height: 3.5
+
+make_mobile_figure_2()
+
+```
+::: caption
+Die Daten von 2024 sind als Balken dargestellt, jene von 2023 zum Vergleich als graue Punkte.
+:::
+:::
+:::
+
+::: info-box
+
+### Was ist Open Access?
+
+Open Access oder freier Zugang bedeutet, dass eine wissenschaftliche Publikation für alle Interessierten weltweit kostenlos über das Internet verfügbar ist. Der SNF schreibt vor, dass alle Resultate aus der von ihm geförderten Forschung frei zugänglich sein müssen. Die Kosten dafür werden vom SNF übernommen. Mit den drei Kategorien Gold, Grün und Hybrid erfüllen die Forschenden die OA-Verpflichtung.
+
+- **Gold**: Die Publikation ist sofort frei zugänglich als Erstveröffentlichung in einer reinen OA-Zeitschrift, als OA-Buch oder als OA-Buchkapitel. Häufig verlangen Verlage dafür eine Gebühr. Wenn weder Leser:innen noch Autor:innen etwas bezahlen müssen, spricht man von Diamond OA. Unser Monitoring weist Diamond OA noch nicht gesondert aus, es wird der Kategorie Gold OA zugerechnet.
+- **Grün**: Die Publikation ist frei zugänglich als Zweitveröffentlichung in einem institutionellen oder disziplinären Archiv.
+- **Hybrid**: Die Publikation ist frei zugänglich in einer nicht-offenen Zeitschrift nach Bezahlung einer Freischaltgebühr oder abgedeckt durch institutionelle Lesen & Publizieren-Verträge.
+- **Anderer OA**: Es wurde eine frei zugängliche Version der Publikation gefunden, die aber entweder nur als Vorabversion (z.B. Preprint) vorliegt oder nicht eindeutig einem OA-Weg zugeordnet werden kann (z.B. wegen fehlender Metadaten).
+- **Eingeschränkt**: Es wurde keine frei zugängliche Version der Publikation gefunden.
+
+:::
+
+### Nachhaltige Nutzung durch offene Lizenzen
+
+OA-Publikationen sind grundsätzlich frei zugänglich und können von allen gelesen werden. Die Forschenden besitzen als Urheber:innen selbstverständlich weiterhin die Rechte an ihren Werken. Sie vergeben Lizenzen, damit die Veröffentlichungen korrekt und nicht rechtswidrig genutzt werden (s. «Was sind Creative-Commons-Lizenzen»). Mit diesen Lizenzen definieren sie, was über das reine Lesen hinaus mit ihren Inhalten gemacht werden darf.
+
+Der SNF sieht seit 2023 die Vergabe einer CC-BY-Lizenz («Creative-Commons Attribution») für wissenschaftliche Artikel vor. CC BY war und ist ohnehin jene Lizenzart, die durch die Forschenden am häufigsten vergeben wird. Insgesamt stehen 59% aller in 2024 veröffentlichen Artikel eine CC-BY-Lizenz. Leider beobachten wir für 2024 einen minimalen Anstieg von rund einem Prozentpunkt bei den CC-BY-NC-ND-Lizenzen. Solche Lizenzen schränken die Nutzung der Inhalte stark ein («Non Commercial», «No Derivatives») und widersprechen dem Ziel von Open Access.
+
+Der Anteil an unbekannten Lizenzen ist auf 19% gefallen. Insgesamt wurden im Jahr 2024 81% der Publikationen mit einer maschinenlesbaren Lizenz versehen. Für die systematische Erschliessung wissenschaftlicher Publikationen das eine wichtige Entwicklung. Maschinenlesbare Lizenzen erlauben es, die Einhaltung der Nutzungsbedingungen zu automatisieren. Bei Artikeln unter CC-BY-Lizenz also zwingend die Autorinnen und Autoren zu nennen und zu erklären, ob am genutzten Inhalt Änderungen vorgenommen wurden.
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">Anteile der Lizenzarten von wissenschaftlichen Artikeln im Jahr 2024</div>
+```{r plot-desktop-3}
+#| out-width: "100%"
+#| fig-height: 4
+
+make_desktop_figure_3()
+
+```
+::: caption
+Die Daten von 2024 sind als Balken dargestellt, jene von 2023 zum Vergleich als graue Punkte.
+:::
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">Anteile der Lizenzarten von wissenschaftlichen Artikeln im Jahr 2024</div>
+```{r plot-mobile-3}
+#| out-width: "100%"
+#| fig-height: 4
+
+make_mobile_figure_3()
+
+```
+::: caption
+Die Daten von 2024 sind als Balken dargestellt, jene von 2023 zum Vergleich als graue Punkte.
+:::
+:::
+:::
+
+::: info-box
+
+### Was sind Creative-Commons-Lizenzen?
+
+Creative Commons ist eine gemeinnützige Organisation. Die von ihr entwickelten Lizenzen haben zum Ziel, den Umgang mit Urheberrechten im digitalen Zeitalter zu vereinfachen. Zur Auswahl stehen sechs Arten von Lizenzen, die klar festlegen, wie die Nutzer:innen eine Publikation verwenden dürfen. Ausführliche Informationen zu den einzelnen Lizenzen sind auf der Website von [Creative Commons](https://creativecommons.org/licenses/list.de) zu finden.
+
+:::
+
+Daten, Text und Code dieser Datengeschichte sind [auf GitHub verfügbar](`r params$github_url`) und [auf Zenodo archiviert](`r params$doi_url`). <br>DOI: `r str_remove(params$doi_url,"https://doi.org/")`
+
+```{r prevent-internal-snsf-packages}
+#| include: false
+# Check if any internal SNSF packages is used in the data story
+is_snf_pkg <- grepl(
+  "^snf\\.?(?!.*(datastory)).+$",
+  loadedNamespaces(),
+  perl = TRUE
+)
+
+if (any(is_snf_pkg)) {
+  stop(
+    "You must not use internal SNSF packages in data stories. ",
+    "Here are the packages you should not use:\n",
+    sapply(
+      loadedNamespaces()[is_snf_pkg],
+      \(x) sprintf("\n- `%s`", x),
+      USE.NAMES = FALSE
+    )
+  )
+}
+```

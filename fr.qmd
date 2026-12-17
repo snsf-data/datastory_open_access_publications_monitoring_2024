@@ -1,0 +1,282 @@
+---
+title: "`r params$title`"
+format:
+  html:
+    toc: false
+    css: ["style.css"]
+    mainfont: Theinhardt
+    fontsize: "16px"
+    embed-resources: true
+    page-layout: custom
+    link-external-newwindow: true
+    footnotes-hover: true
+    fig-align: center
+    fig-format: retina
+    fig-dpi: 300
+language:
+  section-title-footnotes: "Notes de bas de page"
+params:
+  title: "OA-Monitoring 2024 : niveau stable, maintenu à environ 80 %"
+  lead: "Plus des trois quarts des nouvelles publications issues de la recherche financée par le FNS sont en libre accès (open access, OA). Leur utilisation est réglementée par des licences Creative Commons lisibles par machine."
+  publication_date: "2026-12-17 04:00:00"
+  lang: fr
+  doi_url: "https://doi.org/10.46446/datastory.open-access-publications-monitoring-2024"
+  github_url: "https://github.com/snsf-data/datastory_open_access_publications_monitoring_2024"
+execute:
+  echo: false
+  warning: false
+  message: false
+editor_options:
+  chunk_output_type: console
+---
+
+```{r general-setup}
+#| include: false
+
+chk_ds_pkg_is_installed <- function() {
+  if (!require("snf.datastory", quietly = TRUE)) {
+    stop(
+      "The `snf.datastory` package is not available. Run ",
+      "`devtools::install_github(\"snsf-data/snf.datastory\")` to install the ",
+      "latest version."
+    )
+  }
+  ds_ver <- packageDescription("snf.datastory")[["Version"]]
+  if (package_version(ds_ver) < package_version("0.1.5")) {
+    stop(
+      "`snf.datastory` >= 0.1.5 is required and your version is ",
+      ds_ver,
+      ". Run `devtools::install_github(\"snsf-data/snf.datastory\")` to ",
+      "install the latest version."
+    )
+  }
+}
+
+chk_ds_pkg_is_installed()
+
+# Install snf.datastory package if not available, otherwise load it
+if (!require("snf.datastory")) {
+  if (!require("devtools")) {
+    install.packages("devtools")
+    library(devtools)
+  }
+  install_github("snsf-data/snf.datastory")
+  library(snf.datastory)
+}
+
+# Load packages
+library(ggiraph)
+library(glue)
+library(dplyr)
+library(forcats)
+library(readr)
+library(stringr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+library(snf.datastory)
+
+source("R/helpers.R")
+source("R/translations.R")
+source("R/read_and_prepare_data.R")
+source("R/make_figures.R")
+
+# Define the default font depending on whether "Theinhardt" is available or not
+if (gdtools::font_family_exists("Theinhardt")) {
+  font <- "Theinhardt"
+} else {
+  font <- "sans"
+}
+
+# Set the locale for date formatting (Windows)
+Sys.setlocale(
+  "LC_TIME",
+  switch(
+    params$lang,
+    en = "English",
+    de = "German",
+    fr = "French"
+  )
+)
+
+# Knitr hook for local formatting of printed numbers
+knitr::knit_hooks$set(
+  inline = function(x) {
+    if (!is.numeric(x)) {
+      x
+    } else {
+      snf.datastory::print_num(x, params$lang)
+    }
+  }
+)
+
+```
+
+```{r print-header-infos}
+#| results: asis
+
+# Add publication date to header
+cat(format(as.Date(params$publication_date), "%d.%m.%Y"))
+```
+
+**`r params$lead`**
+
+Les résultats de la recherche financée par des fonds publics appartiennent à la collectivité. Toutes les personnes intéressées sont censées pouvoir utiliser ces résultats gratuitement et sans restriction. En 2024, les projets financés par le FNS ont donné lieu à 17 480 publications, soit près de 1200 de plus que l’année précédente. 78 % d’entre elles sont disponibles en libre accès. En 2023, ce taux s’élevait à 79 %. La part des publications en libre accès s’est stabilisée à environ 80 %. Des fluctuations minimes de quelques points de pourcentage sont normales et attendues.
+
+::: info-box
+
+### Quelles données avons-nous utilisées ?
+
+Cette analyse repose sur des publications dans des revues scientifiques (par ex. des articles, des actes de colloques, des articles de synthèse) communiquées au FNS sous forme de données output, ainsi que sur celles qui mentionnent un financement du FNS et qui ont été identifiées dans des sources externes (les bases de données bibliométriques Dimensions, Crossref et OpenAlex). Des données issues d’Unpaywall ont également été intégrées dans l’analyse.
+
+Comme les métadonnées des publications récentes sont encore souvent lacunaires ou ne sont pas suffisamment fiables, cela retarde d’une année notre suivi des publications en libre accès. En 2026, nous avons donc analysé celles de 2024.
+
+:::
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">Évolution de la part de l’OA au cours des dernières années</div>
+```{r plot-desktop-1}
+#| out-width: "100%"
+#| fig-height: 3.75
+
+make_desktop_figure_1()
+
+```
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">Évolution de la part de l’OA au cours des dernières années</div>
+```{r plot-mobile-1}
+#| out-width: "100%"
+#| fig-height: 3.75
+
+make_mobile_figure_1()
+
+```
+:::
+:::
+
+Pour respecter les exigences du FNS en matière d’OA, les publications peuvent être mises en libre accès de différentes manières. En 2024, la voie hybride (36 %) et la voie dorée (34 %) étaient pratiquement à égalité. En ce qui concerne la voie dorée, nous constatons une croissance de quatre points de pourcentage par rapport à 2023, alors que les augmentations y ont été minimes depuis 2021. La part des articles publiés dans des revues hybrides diminue de cinq points de pourcentage et se situe au même niveau que celle de l’année de publication 2022. C’est donc la première fois que nous constatons un recul de la voie hybride depuis le lancement du suivi en 2020.
+
+Pour l’instant, ce suivi ne fait pas encore de distinction entre la voie dorée et la voie diamant. Avec la voie diamant, aucun frais n’est facturé, ni pour la lecture ni pour la publication. Les coûts sont pris en charge par d’autres moyens, par exemple par un consortium de bailleurs de fonds, comme c’est le cas pour la plateforme de publication [Open Research Europe](https://ore.eu/) (ORE), [que le FNS soutient depuis 2026](https://www.snf.ch/fr/wL49FDNzEjQsLaXC/news/plateforme-europeenne-de-libre-acces). Lors des prochains suivis, nous prévoyons de présenter séparément la voie dorée et la voie diamant.
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">Part des publications OA parues en 2024 issues de la recherche financée par le FNS</div>
+```{r plot-desktop-2}
+#| out-width: "100%"
+#| fig-height: 3.5
+
+make_desktop_figure_2()
+
+```
+::: caption
+Les données de 2024 sont représentées sous forme de barres, tandis que celles de 2023, à titre de comparaison, sont représentées par des points gris.
+:::
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">Part des publications OA parues en 2024 issues de la recherche financée par le FNS</div>
+```{r plot-mobile-2}
+#| out-width: "100%"
+#| fig-height: 3.5
+
+make_mobile_figure_2()
+
+```
+::: caption
+Les données de 2024 sont représentées sous forme de barres, tandis que celles de 2023, à titre de comparaison, sont représentées par des points gris.
+:::
+:::
+:::
+
+::: info-box
+
+### Qu’est-ce que l’open access ?
+
+L’open access (OA) ou libre accès consiste à rendre des publications scientifiques gratuitement accessibles à toutes les parties intéressées à travers le monde via Internet. Le FNS prescrit que tous les résultats issus des travaux de recherche qu’il encourage doivent être librement accessibles. Les frais correspondants sont pris en charge par le FNS. Les scientifiques peuvent s’acquitter de leurs obligations en matière d’OA en empruntant la voie dorée, la voie verte ou la voie hybride.
+
+- **Voie dorée** : la publication est immédiatement accessible en tant que première publication dans une revue exclusivement en libre accès, en tant que livre OA ou chapitre de livre OA. Souvent, les maisons d’édition facturent des frais pour ce service. On parle de voie diamant lorsque les lecteur·ices et les auteur·ices n’ont rien à payer. Notre suivi ne présente pas encore la voie diamant séparément ; elle est intégrée actuellement dans la catégorie voie dorée.
+- **Voie verte** : la publication est librement accessible en tant que publication secondaire dans un dépôt institutionnel ou disciplinaire.
+- **Voie hybride** : la publication est disponible en libre accès dans une revue à abonnement, soit après paiement de frais d’activation, soit dans le cadre d’accords institutionnels de lecture et de publication.
+- **Autres voies OA** : il existe une version librement accessible de la publication, soit une version préliminaire (p. ex. prépublication), soit une publication ne pouvant pas être attribuée sans équivoque à l’une des voies OA (p. ex. s’il manque des métadonnées).
+- **Accès restreint** : aucune version de la publication n’est disponible en libre accès.
+
+:::
+
+### Utilisation durable grâce à des licences ouvertes
+
+Les publications en libre accès sont en principe librement accessibles et peuvent être consultées par tout le monde. En tant qu’auteur·ices, les chercheuses et chercheurs détiennent évidemment les droits sur leurs travaux. Afin que les publications soient utilisées correctement et légalement, les scientifiques accordent des licences (voir « Qu’est-ce qu’une licence Creative Commons ? »). Ces licences leur permettent de définir ce qu’il est permis de faire avec leurs contenus, au-delà de la simple lecture.
+
+Depuis 2023, le FNS prévoit que les articles scientifiques soient publiés sous licence CC BY (« Creative-Commons Attribution »). La licence CC BY reste le type de licence le plus fréquemment attribué par les chercheuses et chercheurs. Au total, 59 % de tous les articles publiés en 2024 sont sous licence CC BY. Malheureusement, nous constatons pour 2024 une légère hausse d’environ un point de pourcentage concernant les licences CC BY-NC-ND. Ces licences restreignent fortement l’utilisation des contenus (« Non Commercial », « No Derivatives ») et vont à l’encontre de l’objectif du libre accès.
+
+La part des licences inconnues a chuté à 19 %. Au total, en 2024, 81 % des publications comportaient une licence lisible par machine. Cet aspect est très important pour la valorisation systématique des publications scientifiques. Les licences lisibles par machine permettent d'automatiser le respect de leurs conditions d'utilisation. Dans le cas d'une licence CC BY, cela implique l'obligation de citer les auteur·ices et d'indiquer si des modifications ont été apportées au contenu utilisé.
+
+::: {.hide-mobile .hide-tablet}
+::: plot-box
+<div class="plot-title">Répartition des types de licences des articles scientifiques en 2024</div>
+```{r plot-desktop-3}
+#| out-width: "100%"
+#| fig-height: 4
+
+make_desktop_figure_3()
+
+```
+::: caption
+Les données de 2024 sont représentées sous forme de barres, tandis que celles de 2023, à titre de comparaison, sont représentées par des points gris.
+:::
+:::
+:::
+
+::: {.hide-desktop}
+::: plot-box
+<div class="plot-title">Répartition des types de licences des articles scientifiques en 2024</div>
+```{r plot-mobile-3}
+#| out-width: "100%"
+#| fig-height: 4
+
+make_mobile_figure_3()
+
+```
+::: caption
+Les données de 2024 sont représentées sous forme de barres, tandis que celles de 2023, à titre de comparaison, sont représentées par des points gris.
+:::
+:::
+:::
+
+::: info-box
+
+### Qu’est-ce qu’une licence Creative Commons ?
+
+Creative Commons est une organisation à but non lucratif qui a développé des licences destinées à simplifier la gestion des droits d’auteur à l’ère numérique. Elle propose six types de licences, qui définissent clairement les droits des utilisatrices et utilisateurs en rapport avec une publication. Des informations détaillées sur les différentes licences sont disponibles sur le site web de [Creative Commons](https://creativecommons.org/licenses/list.fr).
+
+:::
+
+Les données, le texte et le code de ce récit de données sont [disponibles sur GitHub](`r params$github_url`) et [archivés sur Zenodo](`r params$doi_url`). <br>DOI: `r str_remove(params$doi_url, "https://doi.org/")`
+
+```{r prevent-internal-snsf-packages}
+#| include: false
+# Check if any internal SNSF packages is used in the data story
+is_snf_pkg <- grepl(
+  "^snf\\.?(?!.*(datastory)).+$",
+  loadedNamespaces(),
+  perl = TRUE
+)
+
+if (any(is_snf_pkg)) {
+  stop(
+    "You must not use internal SNSF packages in data stories. ",
+    "Here are the packages you should not use:\n",
+    sapply(
+      loadedNamespaces()[is_snf_pkg],
+      \(x) sprintf("\n- `%s`", x),
+      USE.NAMES = FALSE
+    )
+  )
+}
+```
